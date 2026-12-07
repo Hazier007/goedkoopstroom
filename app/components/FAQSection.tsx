@@ -5,7 +5,7 @@ import { useState } from "react";
 const faqs = [
   {
     q: "Waar komen deze prijzen vandaan?",
-    a: "De prijzen komen van de Europese energiebeurs (EPEX/ENTSO-E). Dit zijn de groothandelsprijzen exclusief belastingen en netkosten.",
+    a: "We halen de day-ahead beursprijzen op bij Bundesnetzagentur | SMARD.de (CC BY 4.0). De bedragen zijn exclusief leverancierskosten, belastingen en netkosten.",
   },
   {
     q: "Betaal ik exact deze prijs?",
@@ -17,11 +17,11 @@ const faqs = [
   },
   {
     q: "Kan de prijs negatief worden?",
-    a: "Ja! Bij veel zon/wind en weinig vraag kan de prijs negatief worden. Je krijgt dan geld toe om stroom te verbruiken.",
+    a: "De beursprijs kan negatief zijn. Of ook je uiteindelijke verbruiksprijs negatief is, hangt af van je contractformule en bijkomende kosten.",
   },
   {
     q: "Wat zijn day-ahead prijzen precies?",
-    a: "Day-ahead prijzen worden elke dag rond 13:00 vastgelegd op de Europese energiebeurs EPEX SPOT voor de volgende dag. Ze gelden per uur en weerspiegelen de verwachte vraag en aanbod. In Belgie bepalen deze prijzen wat je betaalt bij een dynamisch contract. Leveranciers gebruiken deze beursprijzen als basis en rekenen daar hun marge, netkosten en belastingen bovenop.",
+    a: "Day-ahead prijzen worden elke dag rond 13:00 vastgelegd op de Europese energiebeurs EPEX SPOT voor de volgende dag. De beurs bepaalt ze per kwartier. De grafiek op deze site toont het gemiddelde van vier kwartieren per uur. In Belgie bepalen deze prijzen wat je betaalt bij een dynamisch contract. Leveranciers gebruiken deze beursprijzen als basis en rekenen daar hun marge, netkosten en belastingen bovenop.",
   },
   {
     q: "Heb ik een digitale meter nodig voor dynamische prijzen?",
@@ -49,7 +49,7 @@ const faqs = [
   },
   {
     q: "Welke energiepremies bestaan er in Vlaanderen?",
-    a: "Vlaanderen biedt diverse premies voor energiebesparende investeringen. De Mijn VerbouwPremie dekt onder meer dakisolatie, hoogrendementsbeglazing, warmtepompen en zonneboilers. Daarnaast zijn er premies voor thuisbatterijen via netbeheerder Fluvius.",
+    a: "Vlaanderen biedt diverse premies voor energiebesparende investeringen. De Mijn VerbouwPremie dekt onder meer dakisolatie, hoogrendementsbeglazing, warmtepompen en zonneboilers. De voormalige Vlaamse aankoop- of leasingpremie voor thuisbatterijen is stopgezet.",
   },
   {
     q: "Hoe werkt injectie van zonnestroom op het net?",

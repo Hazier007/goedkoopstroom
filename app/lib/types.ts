@@ -1,20 +1,6 @@
-export interface PriceData {
-  hour: number;
-  price: number;
-  time: string;
-  isPast: boolean;
-}
+import type { priceResponse } from "./smard";
 
-export interface PriceResponse {
-  prices: PriceData[];
-  currency: string;
-  area: string;
-  cheapestHour: number;
-  expensiveHour: number;
-  averagePrice: number;
-  currentHour: number;
-  currentPrice: number;
-}
+export type PriceResponse = ReturnType<typeof priceResponse>;
 
 export const countries = [
   { code: "BE", name: "Belgie", area: "10YBE----------2" },
@@ -24,7 +10,7 @@ export const countries = [
 ] as const;
 
 export function getPriceColor(price: number, avg: number): string {
-  const ratio = price / avg;
+  const ratio = 1 + (price - avg) / Math.max(Math.abs(avg), 1);
   if (ratio <= 0.7) return "bg-emerald-500";
   if (ratio <= 0.9) return "bg-emerald-400";
   if (ratio <= 1.1) return "bg-amber-400";
@@ -33,7 +19,7 @@ export function getPriceColor(price: number, avg: number): string {
 }
 
 export function getPriceBarColor(price: number, avg: number): string {
-  const ratio = price / avg;
+  const ratio = 1 + (price - avg) / Math.max(Math.abs(avg), 1);
   if (ratio <= 0.7) return "#059669";
   if (ratio <= 0.9) return "#34d399";
   if (ratio <= 1.1) return "#fbbf24";
@@ -42,7 +28,7 @@ export function getPriceBarColor(price: number, avg: number): string {
 }
 
 export function getPriceLabel(price: number, avg: number): string {
-  const ratio = price / avg;
+  const ratio = 1 + (price - avg) / Math.max(Math.abs(avg), 1);
   if (ratio <= 0.7) return "Zeer goedkoop";
   if (ratio <= 0.9) return "Goedkoop";
   if (ratio <= 1.1) return "Gemiddeld";
@@ -51,5 +37,5 @@ export function getPriceLabel(price: number, avg: number): string {
 }
 
 export function formatPrice(price: number): string {
-  return price.toFixed(2);
+  return price.toLocaleString("nl-BE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
