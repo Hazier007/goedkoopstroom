@@ -1,6 +1,6 @@
 "use client";
 
-import { PriceResponse, formatPrice, getPriceLabel } from "../lib/types";
+import { PriceResponse, formatPrice } from "../lib/types";
 
 interface Props {
   data: PriceResponse | null;
@@ -8,14 +8,6 @@ interface Props {
 }
 
 export default function HeroSection({ data, loading }: Props) {
-  const getTimeUntilCheapest = (cheapestHour: number, currentHour: number) => {
-    if (cheapestHour === currentHour) return "Nu!";
-    let hoursUntil = cheapestHour - currentHour;
-    if (hoursUntil < 0) hoursUntil += 24;
-    if (hoursUntil === 1) return "Over 1 uur";
-    return `Over ${hoursUntil} uur`;
-  };
-
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-primary-800 via-primary-700 to-primary-600 text-white">
       {/* Decorative background elements */}
@@ -30,52 +22,49 @@ export default function HeroSection({ data, loading }: Props) {
             Dynamische Stroomprijzen
           </h1>
           <p className="text-lg md:text-xl text-primary-100 max-w-2xl mx-auto">
-            Bekijk de actuele uurprijzen en bespaar op je energierekening door slim te verbruiken
+            Day-ahead beursprijzen voor elektriciteit, exclusief btw, netkosten en leverancierskosten.
+          </p>
+          <p className="mt-3 text-sm md:text-base text-primary-200 max-w-2xl mx-auto">
+            De grafiek toont uurgemiddelden van de kwartierprijzen.
           </p>
         </div>
 
-        {/* Live price cards */}
         {data && !loading && (
-          <div className="grid sm:grid-cols-3 gap-4 md:gap-6 max-w-3xl mx-auto">
-            {/* Current price */}
-            <div className="rounded-2xl bg-white/15 backdrop-blur-sm border border-white/20 p-5 text-center">
-              <div className="text-sm text-primary-200 mb-1">
-                Nu ({data.currentHour}:00 - {data.currentHour + 1}:00)
-              </div>
-              <div className="text-4xl font-extrabold tracking-tight">
-                {formatPrice(data.currentPrice)}
-              </div>
-              <div className="text-sm text-primary-200">cent/kWh</div>
-              <div className="mt-2 inline-block rounded-full bg-white/20 px-3 py-0.5 text-xs font-semibold">
-                {getPriceLabel(data.currentPrice, data.averagePrice)}
-              </div>
-            </div>
-
-            {/* Cheapest hour */}
-            <div className="rounded-2xl bg-emerald-500/30 backdrop-blur-sm border border-emerald-400/30 p-5 text-center">
-              <div className="text-sm text-emerald-200 mb-1">Goedkoopst vandaag</div>
-              <div className="text-4xl font-extrabold tracking-tight">
-                {data.cheapestHour}:00
-              </div>
-              <div className="text-sm text-emerald-200">
-                {formatPrice(data.prices.find((p) => p.hour === data.cheapestHour)?.price || 0)} cent/kWh
-              </div>
-              <div className="mt-2 inline-block rounded-full bg-emerald-400/30 px-3 py-0.5 text-xs font-semibold">
-                {getTimeUntilCheapest(data.cheapestHour, data.currentHour)}
-              </div>
-            </div>
-
-            {/* Average */}
-            <div className="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-5 text-center">
-              <div className="text-sm text-primary-200 mb-1">Gemiddeld</div>
-              <div className="text-4xl font-extrabold tracking-tight">
-                {formatPrice(data.averagePrice)}
-              </div>
-              <div className="text-sm text-primary-200">cent/kWh</div>
-              <div className="mt-2 text-xs text-primary-300">
-                Duurste: {data.expensiveHour}:00 ({formatPrice(data.prices.find((p) => p.hour === data.expensiveHour)?.price || 0)} ct)
+          <div className="mx-auto max-w-3xl">
+            {data.isHistorical && (
+              <p role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-100 px-4 py-3 font-semibold text-amber-950">
+                Geen actuele reeks geverifieerd. Je ziet historische beursprijzen van {data.dateLabel}, niet de prijzen van nu.
+              </p>
+            )}
+            <div className="grid gap-4 sm:grid-cols-3">
+              {data.current && (
+                <div className="rounded-2xl border border-white/20 bg-white/15 p-5 text-center">
+                  <div className="text-sm text-primary-200">Huidig kwartier · {data.current.range}</div>
+                  <div className="text-3xl font-bold">{formatPrice(data.current.price)} ct/kWh</div>
+                </div>
+              )}
+              {(data.cheapestRemaining || data.historicalMinimum) && (() => {
+                const slot = (data.cheapestRemaining ?? data.historicalMinimum)!;
+                return (
+                  <div className="rounded-2xl border border-emerald-400/30 bg-emerald-500/30 p-5 text-center">
+                    <div className="text-sm text-emerald-100">
+                      {data.isHistorical ? "Laagste kwartier van die dag" : "Laagste resterende kwartier vandaag"}
+                    </div>
+                    <div className="text-2xl font-bold">{slot.range}</div>
+                    <div className="text-emerald-100">{formatPrice(slot.price)} ct/kWh</div>
+                  </div>
+                );
+              })()}
+              <div className="rounded-2xl border border-white/15 bg-white/10 p-5 text-center">
+                <div className="text-sm text-primary-200">Daggemiddelde</div>
+                <div className="text-3xl font-bold">{formatPrice(data.averagePrice)} ct/kWh</div>
               </div>
             </div>
+            <p className="mt-4 text-center text-sm text-primary-100">
+              {data.dateLabel} · Bron: <a className="underline" href="https://www.smard.de/en/datennutzung">Bundesnetzagentur | SMARD.de</a>
+              {" · "}<a className="underline" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+              {" · Omgerekend naar ct/kWh"}
+            </p>
           </div>
         )}
 

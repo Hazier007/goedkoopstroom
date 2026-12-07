@@ -10,19 +10,17 @@ interface Props {
 export default function PriceChart({ data }: Props) {
   const [hoveredHour, setHoveredHour] = useState<number | null>(null);
 
-  const maxPrice = useMemo(
-    () => Math.max(...data.prices.map((p) => Math.max(p.price, 0.01))),
-    [data.prices]
-  );
+  const [minPrice, maxPrice] = useMemo(() => [Math.min(0, ...data.prices.map((p) => p.price)), Math.max(0.01, ...data.prices.map((p) => p.price))], [data.prices]);
+  const heightPercent = (price: number) => 8 + ((price - minPrice) / (maxPrice - minPrice)) * 92;
 
   return (
     <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 md:p-8">
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-xl md:text-2xl font-bold text-gray-900">
-          Prijzen per uur
+          Gemiddelde beursprijs per uur
         </h2>
         <div className="text-sm text-gray-500">
-          {data.area} &middot; vandaag
+          {data.area} &middot; {data.dateLabel}
         </div>
       </div>
 
@@ -33,7 +31,7 @@ export default function PriceChart({ data }: Props) {
           <div
             className="absolute left-0 right-0 border-t-2 border-dashed border-gray-300 z-10 pointer-events-none"
             style={{
-              bottom: `${Math.max(20, (data.averagePrice / maxPrice) * 100)}%`,
+              bottom: `${heightPercent(data.averagePrice)}%`,
             }}
           >
             <span className="absolute -top-5 right-0 text-[10px] text-gray-400 bg-white px-1">
@@ -42,24 +40,25 @@ export default function PriceChart({ data }: Props) {
           </div>
 
           {data.prices.map((item, i) => {
-            const height = Math.max(8, (Math.max(item.price, 0) / maxPrice) * 100);
-            const isActive = item.hour === data.currentHour;
-            const isHovered = hoveredHour === item.hour;
-            const isCheapest = item.hour === data.cheapestHour;
-            const isExpensive = item.hour === data.expensiveHour;
+            const height = heightPercent(item.price);
+            const isActive = item.id === data.currentId;
+            const isHovered = hoveredHour === item.id;
+            const isCheapest = item.id === data.cheapestId;
+            const isExpensive = item.id === data.expensiveId;
 
             return (
               <div
-                key={item.hour}
+                key={item.id}
+                aria-label={`${item.range}: ${formatPrice(item.price)} ct/kWh`}
                 className="flex-1 flex flex-col items-center justify-end h-full relative group"
-                onMouseEnter={() => setHoveredHour(item.hour)}
+                onMouseEnter={() => setHoveredHour(item.id)}
                 onMouseLeave={() => setHoveredHour(null)}
               >
                 {/* Tooltip */}
                 {isHovered && (
                   <div className="absolute -top-14 left-1/2 -translate-x-1/2 z-20 bg-gray-900 text-white text-xs rounded-lg px-3 py-2 whitespace-nowrap shadow-lg">
-                    <div className="font-semibold">{item.hour}:00 - {item.hour + 1}:00</div>
-                    <div>{formatPrice(item.price)} cent/kWh &middot; {getPriceLabel(item.price, data.averagePrice)}</div>
+                    <div className="font-semibold">{item.range}</div>
+                    <div>{formatPrice(item.price)} ct/kWh &middot; {getPriceLabel(item.price, data.averagePrice)}</div>
                     <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 rotate-45 w-2 h-2 bg-gray-900" />
                   </div>
                 )}
@@ -86,7 +85,7 @@ export default function PriceChart({ data }: Props) {
                       : "text-gray-400"
                   }`}
                 >
-                  {item.hour}
+                  {item.time}
                 </div>
 
                 {/* Markers */}
