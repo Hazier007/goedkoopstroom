@@ -1,6 +1,6 @@
 "use client";
 
-import { PriceResponse, formatPrice, getPriceColor, getPriceLabel } from "../lib/types";
+import { PriceResponse, formatPrice } from "../lib/types";
 
 interface Props {
   data: PriceResponse;
@@ -10,17 +10,17 @@ export default function PriceTable({ data }: Props) {
   return (
     <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 md:p-8">
       <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-5">
-        Overzicht alle uren
+        Uurgemiddelden · {data.dateLabel}
       </h2>
       <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
         {data.prices.map((item) => {
-          const isActive = item.hour === data.currentHour;
-          const isCheapest = item.hour === data.cheapestHour;
-          const isExpensive = item.hour === data.expensiveHour;
+          const isActive = item.id === data.currentId;
+          const isCheapest = item.id === data.cheapestId;
+          const isExpensive = item.id === data.expensiveId;
 
           return (
             <div
-              key={item.hour}
+              key={item.id}
               className={`relative rounded-xl p-3 text-center transition-all duration-200 ${
                 item.isPast ? "opacity-50" : ""
               } ${
@@ -46,7 +46,7 @@ export default function PriceTable({ data }: Props) {
                 </div>
               )}
               <div className={`text-xs font-medium ${isActive ? "text-primary-700" : "text-gray-500"}`}>
-                {item.hour}:00
+                {item.time}
               </div>
               <div className={`text-lg font-bold ${
                 isCheapest ? "text-emerald-700" : isExpensive ? "text-red-700" : "text-gray-900"

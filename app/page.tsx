@@ -43,23 +43,35 @@ export default function Home() {
   const [selectedCountry, setSelectedCountry] = useState("BE");
 
   useEffect(() => {
-    const fetchPrices = async () => {
-      setLoading(true);
-      setError("");
+    const controller = new AbortController();
+    const fetchPrices = async (initial: boolean) => {
+      if (initial) {
+        setLoading(true);
+        setData(null);
+        setError("");
+      }
       try {
-        const response = await fetch(`/api/prices?country=${selectedCountry}`);
+        const response = await fetch(`/api/prices?country=${selectedCountry}`, { signal: controller.signal, cache: "no-store" });
         const result = await response.json();
         if (!response.ok) {
           throw new Error(result.error || "Kon prijzen niet ophalen");
         }
-        setData(result);
+        if (!controller.signal.aborted) {
+          setData(result);
+          setError("");
+        }
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Er ging iets mis");
+        if (!controller.signal.aborted) {
+          setData(null);
+          setError(err instanceof Error ? err.message : "Er ging iets mis");
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
-    fetchPrices();
+    void fetchPrices(true);
+    const timer = window.setInterval(() => { void fetchPrices(false); }, 60_000);
+    return () => { controller.abort(); window.clearInterval(timer); };
   }, [selectedCountry]);
 
   return (
@@ -68,7 +80,7 @@ export default function Home() {
       <FAQSchema />
 
       <main className="min-h-screen bg-gray-50">
-        <HeroSection data={data} loading={loading} />
+        <HeroSection data={data?.area === selectedCountry ? data : null} loading={loading} />
 
         {/* Ad after hero */}
         <div className="max-w-5xl mx-auto px-4 pt-6">
@@ -82,14 +94,13 @@ export default function Home() {
               Dynamische stroomprijzen: zo lees je de grafiek
             </h2>
             <p className="text-gray-600 mb-5">
-              Deze pagina toont de <strong>uurprijzen</strong> van dynamische energiecontracten (day-ahead).
-              De goedkoopste uren zijn ideaal om wasmachine, droogkast of vaatwasser te laten draaien of je EV te laden.
+              Deze pagina toont <strong>day-ahead beursprijzen</strong>. In de grafiek nemen we per uur het gemiddelde van de vier kwartieren. Wat je betaalt hangt af van je energiecontract.
             </p>
 
             <div className="grid sm:grid-cols-3 gap-3 mb-6">
               <div className="rounded-xl bg-emerald-50 border border-emerald-100 p-4">
                 <div className="font-semibold text-emerald-700">Goedkoopste uur</div>
-                <div className="text-sm text-gray-500 mt-1">laagste prijs vandaag</div>
+                <div className="text-sm text-gray-500 mt-1">laagste uurgemiddelde</div>
               </div>
               <div className="rounded-xl bg-red-50 border border-red-100 p-4">
                 <div className="font-semibold text-red-700">Duurste uur</div>
@@ -120,7 +131,7 @@ export default function Home() {
             </div>
           )}
 
-          {data && !loading && (
+          {data?.area === selectedCountry && !loading && (
             <>
               <PriceChart data={data} />
               <PriceTable data={data} />
